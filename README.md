@@ -5,7 +5,7 @@ dos ERPs das farmácias associadas por meios próprios, reduzindo a dependência
 (PlugPharma, Business Connect).
 
 Este repositório não contém código do projeto: é o **kit de especificações** (specs, contexto, riscos,
-cronograma) que orienta o desenvolvimento do Captador, do Integrador e do pipeline de dados.
+cronograma) que orienta o desenvolvimento do Captador, do Orquestrador e do pipeline de dados.
 
 ## Estado atual
 
@@ -28,7 +28,7 @@ cronograma) que orienta o desenvolvimento do Captador, do Integrador e do pipeli
 .
 ├── CLAUDE.md          # instruções para agentes trabalharem neste repo
 ├── context/           # visão de produto, glossário, arquitetura (contexto persistente)
-├── specs/             # especificações por componente (Captador, Integrador, pipeline, rollout)
+├── specs/             # especificações por componente (Captador, Orquestrador, pipeline, rollout)
 ├── prompts/           # prompts reutilizáveis para tarefas recorrentes
 └── assets/            # material de apoio (cronogramas, apresentações, diagramas)
 ```
@@ -38,7 +38,7 @@ cronograma) que orienta o desenvolvimento do Captador, do Integrador e do pipeli
 | Spec | Componente |
 |---|---|
 | [001-captador](specs/001-captador/spec.md) | Agente instalado na loja, leitura do ERP Alpha7 |
-| [002-integrador](specs/002-integrador/spec.md) | Aplicação em nuvem, orquestração da captura |
+| [002-orquestrador](specs/002-orquestrador/spec.md) | Cérebro do projeto — orquestra e tem autonomia sobre o Captador |
 | [003-arquitetura-ingestao-event-driven](specs/003-arquitetura-ingestao-event-driven/spec.md) | Pipeline S3 → EventBridge → SQS → ETL |
 | [004-pipeline-dados](specs/004-pipeline-dados/spec.md) | Modelagem DBT e integração com Radar Finanças, pricing e estoque |
 | [005-rollout-1000-lojas](specs/005-rollout-1000-lojas/spec.md) | Rollout em 1.000 lojas Alpha7, homologação |

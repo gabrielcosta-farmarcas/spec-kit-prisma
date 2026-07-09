@@ -16,7 +16,7 @@ para a captura de dados.
 ## Objetivo
 
 Capturar dados de finanças, pricing e estoque do ERP Alpha7 em **1.000 lojas**, de forma autônoma,
-segura e resiliente, entregando os resultados ao Integrador para processamento até 11/09/2026.
+segura e resiliente, entregando os resultados ao Orquestrador para processamento até 11/09/2026.
 
 ## Escopo
 
@@ -25,7 +25,7 @@ segura e resiliente, entregando os resultados ao Integrador para processamento a
 - Acionamento e instalação nas 1.000 lojas Alpha7 (Windows, majoritariamente), via squad de Anjo (operações).
 - Estrutura base do conector ERP (Go).
 - Execução de queries no ERP Alpha7 mediante instrução recebida via WebSocket.
-- Envio de sucesso/erro do resultado da coleta para o Integrador.
+- Envio de sucesso/erro do resultado da coleta para o Orquestrador.
 - Health check periódico.
 - Log local para troubleshooting.
 - Self-healing e resiliência operacional (recuperação automática de falhas).
@@ -49,8 +49,8 @@ segura e resiliente, entregando os resultados ao Integrador para processamento a
 | Cliente de WebSocket de instruções na API Farmarcas | 1 | 1 | Fim-para-Início |
 | Recebimento de query no captador | 1 | 2 | Fim-para-Início |
 | Executor de query no ERP Alpha7 | 3 | 3 | Fim-para-Início |
-| Envio de sucesso dos dados para o integrador | 1 | 2 | Fim-para-Início |
-| Envio de erro dos dados para o integrador | 1 | 2 | Fim-para-Início |
+| Envio de sucesso dos dados para o orquestrador | 1 | 2 | Fim-para-Início |
+| Envio de erro dos dados para o orquestrador | 1 | 2 | Fim-para-Início |
 | Envio de health check | 1 | 2 | Fim-para-Início |
 | Log local | 1 | 2 | Fim-para-Início |
 | Self-healing e resiliência operacional | 3 | 2 | Fim-para-Início |
@@ -97,5 +97,5 @@ ser redimensionados para o volume de 1.000 lojas.*
 
 ## Dependências
 
-- API Farmarcas (WebSocket) — canal de instrução e coordenação, provido pelo [Integrador](../002-integrador/spec.md).
+- API Farmarcas (WebSocket) — canal de instrução e coordenação, provido pelo [Orquestrador](../002-orquestrador/spec.md).
 - Infraestrutura AWS provida pela Elven, conforme cronograma do projeto.

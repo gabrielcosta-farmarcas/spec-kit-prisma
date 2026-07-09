@@ -11,8 +11,8 @@ de escopo/orçamento do Q3.
 | Spec | Componente | Épicos relacionados |
 |---|---|---|
 | [001-captador](001-captador/spec.md) | Agente instalado na loja, leitura do ERP Alpha7 | Captador |
-| [002-integrador](002-integrador/spec.md) | Aplicação em nuvem, orquestração da captura | Integrador, Elven |
-| [003-arquitetura-ingestao-event-driven](003-arquitetura-ingestao-event-driven/spec.md) | Pipeline S3 → EventBridge → SQS → ETL | Integrador, Dados (PRDs A16/A17/A18) |
+| [002-orquestrador](002-orquestrador/spec.md) | Cérebro do projeto — orquestra e tem autonomia sobre o Captador | Orquestrador, Elven |
+| [003-arquitetura-ingestao-event-driven](003-arquitetura-ingestao-event-driven/spec.md) | Pipeline S3 → EventBridge → SQS → ETL | Orquestrador, Dados (PRDs A16/A17/A18) |
 | [004-pipeline-dados](004-pipeline-dados/spec.md) | Modelagem DBT e integração com Radar Finanças, pricing e estoque | Dados, Projeto |
 | [005-rollout-1000-lojas](005-rollout-1000-lojas/spec.md) | Rollout em 1.000 lojas Alpha7, homologação | Anjos, Jurídico e Anjos, Projeto |
 

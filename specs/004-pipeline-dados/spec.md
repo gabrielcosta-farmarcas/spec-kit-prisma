@@ -9,7 +9,7 @@
 ## Contexto
 
 O pipeline de dados é o processo automatizado responsável por receber, tratar, validar e estruturar os
-dados coletados pelo Captador/Integrador, disponibilizando as informações consolidadas para consumo pelo
+dados coletados pelo Captador/Orquestrador, disponibilizando as informações consolidadas para consumo pelo
 Radar Finanças e por outros produtos que dependem de pricing/estoque (ex.: Radar E-commerce). Consome os
 eventos descritos em [003-arquitetura-ingestao-event-driven](../003-arquitetura-ingestao-event-driven/spec.md).
 
@@ -30,7 +30,7 @@ produtos dependentes, com validações de negócio e monitoramento contínuo.
 - Modelagem DBT em camada Ouro para o Banco Radar (Receita e Despesa).
 - **Ingestão e modelagem de pricing** (dado de captação, `contexto=preco`): ingestão de arquivos S3 para
   Pricing (23 arquivos) e modelagem DBT associada (Prata/Ouro/Validações). A partir do acordo Q3, a
-  captação desse domínio via Captador/Integrador está dentro do escopo — o que segue fora é o *produto*
+  captação desse domínio via Captador/Orquestrador está dentro do escopo — o que segue fora é o *produto*
   de pricing (clusterização, papel de categoria/notabilidade, exportação, gestão de concorrentes),
   conduzido pela squad de Pricing como workstream separado (ver [README](../README.md)).
 - **Ingestão e modelagem de estoque** (`contexto=estoque`): novo domínio incluído pelo acordo Q3 — a

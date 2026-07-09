@@ -16,7 +16,7 @@ para **1.000 lojas**, com **dados de finanças, pricing e estoque**.
 
 ## Objetivo
 
-Implantar a solução completa (Captador + Integrador + Pipeline de Dados) em **1.000 lojas Alpha7** até
+Implantar a solução completa (Captador + Orquestrador + Pipeline de Dados) em **1.000 lojas Alpha7** até
 **11/09/2026**, com apoio jurídico, de operações, TI e do próprio Alpha7, validando a arquitetura
 tecnológica e o modelo operacional para expansão futura a novos ERPs (Linx, previsto para o Q4) e
 domínios de dados.
@@ -29,7 +29,7 @@ domínios de dados.
 - Termo de aceite e credenciais com as lojas (jurídico).
 - Acionamento e instalação do Captador nas 1.000 lojas Alpha7, via squad de Anjo (operações).
 - Captura de dados de **finanças, pricing e estoque**.
-- Entrega do motor (Integrador) e do Captador até 11/09 (Q3).
+- Entrega do motor (Orquestrador) e do Captador até 11/09 (Q3).
 - Horas adicionais da squad, caso necessário, para cumprir o prazo.
 - Ajuste do Radar Finanças para consumir a base.
 
@@ -62,7 +62,7 @@ domínios de dados.
 - Capturar dados de **finanças, pricing e estoque** com sucesso.
 - Disponibilizar os dados financeiros no Radar Finanças por meio de uma solução própria da Farmarcas.
 - Reduzir a dependência de parceiros externos para captura e disponibilização de dados.
-- Entregar o motor (Integrador) e o Captador até **11/09/2026**.
+- Entregar o motor (Orquestrador) e o Captador até **11/09/2026**.
 - Validar a arquitetura tecnológica e o modelo operacional necessários para a expansão futura (Linx, Q4).
 
 O projeto será considerado concluído (Q3) e apto para aprovação quando:
@@ -70,7 +70,7 @@ O projeto será considerado concluído (Q3) e apto para aprovação quando:
 - Solução implantada e operacional nas 1.000 lojas Alpha7.
 - Dados de finanças, pricing e estoque capturados com sucesso a partir do ERP Alpha7.
 - Dados processados e disponibilizados corretamente para consumo pelo Radar Finanças.
-- Motor (Integrador) e Captador entregues até 11/09.
+- Motor (Orquestrador) e Captador entregues até 11/09.
 - Validação técnica da solução pelas equipes de Tecnologia e Dados.
 
 Segue para o Q4 (fora do critério de aceite do Q3): painel de monitoramento completo, correções via
@@ -91,7 +91,7 @@ banco de dados, hackathon, e desenvolvimento/instalação/treinamento do Linx.
 
 - **Após 11/09:** squad de **pricing** retoma o produto (deixa de dedicar-se ao captador).
 - **Squad de finanças** permanece no Q4 para finalizar o captador.
-- **Q3:** entrega do motor (Integrador) e do Captador.
+- **Q3:** entrega do motor (Orquestrador) e do Captador.
 - **Q4:** painel de monitoramento completo; correções via banco de dados.
 - **Hackathon:** remanejado para o Q4.
 - **Linx:** desenvolvimento, instalação e treinamento previstos para o Q4 (segundo ERP suportado).
@@ -178,7 +178,7 @@ Fonte: *Acordos e Riscos Q3 · Projeto Prisma* (06/07/2026). Principais deltas v
 
 ## Dependências
 
-- [001-captador](../001-captador/spec.md), [002-integrador](../002-integrador/spec.md),
+- [001-captador](../001-captador/spec.md), [002-orquestrador](../002-orquestrador/spec.md),
   [004-pipeline-dados](../004-pipeline-dados/spec.md) — componentes a serem homologados em conjunto,
   agora dimensionados para 1.000 lojas e três domínios de dados.
 - Infraestrutura AWS entregue pela Elven.

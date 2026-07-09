@@ -1,35 +1,38 @@
-# Spec 002 — Integrador
+# Spec 002 — Orquestrador
 
-**Status:** Em desenvolvimento | **Épicos:** Integrador, Elven | **Entrega Q3:** 11/09/2026
+**Status:** Em desenvolvimento | **Épicos:** Orquestrador, Elven | **Entrega Q3:** 11/09/2026
 
 > **Atualização Q3:** volume-alvo ampliado de 20 lojas piloto para **1.000 lojas Alpha7**. Ver
 > [005-rollout-1000-lojas](../005-rollout-1000-lojas/spec.md#atualizações-q3).
 
 ## Contexto
 
-O Integrador é a aplicação em nuvem (AWS) responsável por coordenar o processo de captura de dados.
-Gerencia a comunicação com os Captadores instalados nas lojas, controla as autorizações necessárias
-para leitura e encaminha os dados coletados para processamento pela Engenharia de Dados. A infraestrutura
-subjacente (AWS) é entregue pela Elven, parceiro de infraestrutura do projeto.
+O Orquestrador é o **cérebro do projeto**: a aplicação em nuvem (AWS) que tem **autonomia sobre o
+Captador** e realiza todo o gerenciamento da captura de dados. Gerencia a comunicação com os Captadores
+instalados nas lojas, controla as autorizações necessárias para leitura, decide quando e o quê cada
+Captador executa, e encaminha os dados coletados para processamento pela Engenharia de Dados. A
+infraestrutura subjacente (AWS) é entregue pela Elven, parceiro de infraestrutura do projeto.
 
 ## Objetivo
 
-Orquestrar a captura de dados em 1.000 lojas Alpha7, autenticar e gerenciar agentes/queries/lojas/GEs,
-e gravar o resultado das coletas no S3 raw de forma idempotente, disparando o pipeline de ingestão
-(ver [003-arquitetura-ingestao-event-driven](../003-arquitetura-ingestao-event-driven/spec.md)).
+Ter autonomia total sobre os Captadores em 1.000 lojas Alpha7 — autenticando, comandando e gerenciando
+agentes/queries/lojas/GEs — e gravar o resultado das coletas no S3 raw de forma idempotente, disparando o
+pipeline de ingestão (ver
+[003-arquitetura-ingestao-event-driven](../003-arquitetura-ingestao-event-driven/spec.md)). O Captador
+executa apenas o que o Orquestrador decide; toda a inteligência de coordenação vive aqui.
 
 ## Escopo
 
 ### Dentro do escopo
 
-- Modelagem de banco de dados do Integrador.
+- Modelagem de banco de dados do Orquestrador.
 - CRUD de agentes, queries, lojas e GEs (grupos econômicos).
 - Validador de blocklist SQL (segurança das queries executadas no ERP).
 - Autenticação e criptografia do canal WebSocket com os Captadores.
 - Engine de consulta por query (dispara coletas no horário configurado).
 - Push de comando de execução via WebSocket para o agente conectado.
 - Endpoint de health check e endpoint de atualização (suporte ao OTA do Captador).
-- Autenticação da aplicação Integrador.
+- Autenticação da aplicação Orquestrador.
 - Balanceamento de carga no envio de queries; rate limiting e quotas por franquia.
 - Gravação S3 raw (idempotente, particionada — ver spec 003).
 - Dead Letter Queue (DLQ) para mensagens com falha.
@@ -43,26 +46,26 @@ e gravar o resultado das coletas no S3 raw de forma idempotente, disparando o pi
 - Processamento, transformação pesada ou modelagem de dados (responsabilidade do
   [pipeline de dados](../004-pipeline-dados/spec.md)).
 
-## Requisitos funcionais (tarefas dos épicos Integrador / Elven)
+## Requisitos funcionais (tarefas dos épicos Orquestrador / Elven)
 
 | Tarefa | Complexidade | Esforço | Épico |
 |---|---|---|---|
-| Modelagem de DB | 3 | 2 | Integrador |
-| CRUD de agentes | 1 | 2 | Integrador |
-| CRUD de queries | 1 | 2 | Integrador |
-| CRUD de lojas | 1 | 2 | Integrador |
-| CRUD de GEs | 1 | 2 | Integrador |
-| Validador blocklist SQL | 2 | 2 | Integrador |
-| Autenticação e criptografia do websocket | 2 | 3 | Integrador |
-| Engine de consulta por query (dispara coletas no horário configurado) | 3 | 3 | Integrador |
-| Push de comando de execução via WebSocket para o agente conectado | 2 | 2 | Integrador |
-| Autenticação aplicação integrador | 3 | 3 | Integrador |
-| Endpoint de envio de health check | 1 | 2 | Integrador |
-| Endpoint de atualização | 3 | 3 | Integrador |
-| Gravação S3 raw | 2 | 2 | Integrador |
-| Balanceamento de carga envio de query | 3 | 3 | Integrador |
-| Rate limiting e quotas por franquia | 3 | 2 | Integrador |
-| Integração lojas Radar | 2 | 2 | Integrador |
+| Modelagem de DB | 3 | 2 | Orquestrador |
+| CRUD de agentes | 1 | 2 | Orquestrador |
+| CRUD de queries | 1 | 2 | Orquestrador |
+| CRUD de lojas | 1 | 2 | Orquestrador |
+| CRUD de GEs | 1 | 2 | Orquestrador |
+| Validador blocklist SQL | 2 | 2 | Orquestrador |
+| Autenticação e criptografia do websocket | 2 | 3 | Orquestrador |
+| Engine de consulta por query (dispara coletas no horário configurado) | 3 | 3 | Orquestrador |
+| Push de comando de execução via WebSocket para o agente conectado | 2 | 2 | Orquestrador |
+| Autenticação aplicação orquestrador | 3 | 3 | Orquestrador |
+| Endpoint de envio de health check | 1 | 2 | Orquestrador |
+| Endpoint de atualização | 3 | 3 | Orquestrador |
+| Gravação S3 raw | 2 | 2 | Orquestrador |
+| Balanceamento de carga envio de query | 3 | 3 | Orquestrador |
+| Rate limiting e quotas por franquia | 3 | 2 | Orquestrador |
+| Integração lojas Radar | 2 | 2 | Orquestrador |
 | Arquitetura Elven | — | — | Elven |
 | Dead Letter Queue (DLQ) para mensagens com falha | 2 | 2 | Elven |
 | Gerenciamento de pods vs. captura | 3 | 3 | Elven |
@@ -98,7 +101,7 @@ destino) ou basta **leitura cross-account** (bucket único)? Ver detalhamento em
 
 ## Critérios de aceite
 
-- Integrador autentica e coordena os Captadores das 1.000 lojas Alpha7 via WebSocket.
+- Orquestrador autentica e coordena os Captadores das 1.000 lojas Alpha7 via WebSocket.
 - Queries disparadas no horário configurado, com push de comando e recebimento de resultado.
 - Falhas de comunicação identificáveis via monitoramento operacional.
 - Dados gravados no S3 raw de forma idempotente (chave por `instruction_id`).

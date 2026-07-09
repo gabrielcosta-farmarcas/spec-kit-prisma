@@ -32,7 +32,7 @@ prazo, verba e entregas — não um produto de descoberta contínua de features.
 
 - **Nunca invente contexto.** Se uma informação não está nos arquivos deste repositório ou nos
   documentos fornecidos, pergunte antes de assumir.
-- **Use a terminologia correta do domínio:** Captador, Integrador, Elven (infra), Alpha7/Linx (ERPs),
+- **Use a terminologia correta do domínio:** Captador, Orquestrador, Elven (infra), Alpha7/Linx (ERPs),
   Anjo (squad de operações/instalação), GE (grupo econômico), `contexto=`/`loja=`/`agente=` (partições),
   `instruction_id` (chave de idempotência), Radar Finanças / Radar E-commerce, PRDs A16/A17/A18.
 - **Respeite as decisões já registradas.** Se uma decisão está documentada em uma seção "Decisões a

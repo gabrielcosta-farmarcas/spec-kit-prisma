@@ -1,7 +1,7 @@
 # Spec 003 — Arquitetura de Ingestão Event-Driven
 
 **Status:** Arquitetura de referência (jul/2026) | **PRDs:** A16 · A17 · A18 | **Fonte:** Plataforma de
-Dados Farmarcas · Captador \| Prisma · Ingestão · Integrador → Eng. Dados
+Dados Farmarcas · Captador \| Prisma · Ingestão · Orquestrador → Eng. Dados
 
 ## Resumo
 
@@ -22,14 +22,14 @@ Engenharia de Dados.
 |---|---|
 | S3 raw = fonte de verdade | Evento carrega um **ponteiro** (URI), nunca o payload. Replay sempre a partir do S3. |
 | Claim Check Pattern | Mensageria = "livro de protocolo" (só URI + metadados); S3 = "cofre" (o dado). |
-| Desacoplamento total | Integrador não conhece consumidores; consumidores escalam sozinhos. |
+| Desacoplamento total | Orquestrador não conhece consumidores; consumidores escalam sozinhos. |
 | Idempotência end-to-end | Chave `instruction_id` em toda a cadeia; entrega at-least-once é tratada, não evitada. |
 | Serverless-first | Zero infraestrutura always-on; custo proporcional ao uso; escala transparente. |
 | Imutabilidade enforced (WORM) | Camada raw nunca reescrita — garantida por **S3 Object Lock**, não só por convenção. |
 
 ### Componentes e responsabilidades
 
-- **Produtor · S3** — Integrador grava o objeto raw (Hive-partitioned).
+- **Produtor · S3** — Orquestrador grava o objeto raw (Hive-partitioned).
 - **Gatilho · S3 Event** — emite evento no `ObjectCreated`.
 - **Roteador · EventBridge** — filtra e distribui (fan-out). Substitui os *topics* do Kafka.
 - **Buffer · SQS + DLQ** — fila durável por consumidor, com retry. DLQ = A16.
@@ -54,14 +54,14 @@ retenção legal (ex.: 5 anos), consistência (fonte única da verdade).
 
 ## 2. Fluxo end-to-end
 
-`Integrador --PUT--> S3 raw --ObjectCreated--> EventBridge --rule→target--> SQS --poll--> Consumidor (ETL)`
+`Orquestrador --PUT--> S3 raw --ObjectCreated--> EventBridge --rule→target--> SQS --poll--> Consumidor (ETL)`
 
 - DLQ (A16) em falha ≥ N.
 - Consumidor faz `GetObject` no S3 raw · replay a partir do S3.
 
 ### Sequência
 
-1. Integrador remonta/valida a resposta e grava o objeto raw
+1. Orquestrador remonta/valida a resposta e grava o objeto raw
    `raw/[contexto]=.../[instruction_id].json` (idempotente — A17).
 2. O S3 emite `s3:ObjectCreated:*` para o EventBridge.
 3. Uma regra do EventBridge filtra (prefixo `raw/`, sufixo `.json`) e entrega ao(s) target(s).
@@ -71,7 +71,7 @@ retenção legal (ex.: 5 anos), consistência (fonte única da verdade).
 7. Falha persistente (`> maxReceiveCount`) → **DLQ (A16)** + alarme.
 
 > O produtor não publica mensagem. O `PUT` no S3 é o único ato de escrita; a notificação é automática.
-> Remove do Integrador a lógica de publicação, retry de publish e idempotência de envio.
+> Remove do Orquestrador a lógica de publicação, retry de publish e idempotência de envio.
 
 ## 3. PUT S3 event trigger
 
@@ -84,7 +84,7 @@ Padrão do evento (filtro): prefixo `raw/`, sufixo `.json`.
 
 - Filtragem rica por event pattern — evita loops de compactação.
 - Multi-target nativo: vários consumidores sem SNS.
-- Roteamento cross-account declarativo (Integrador ↔ Eng. Dados).
+- Roteamento cross-account declarativo (Orquestrador ↔ Eng. Dados).
 - Archive & Replay do barramento.
 
 ### Garantias de entrega
@@ -338,5 +338,5 @@ alteração/deleção durante a retenção.
 
 ## Dependências
 
-- [002-integrador](../002-integrador/spec.md) — produtor único do evento (gravação S3 raw).
+- [002-orquestrador](../002-orquestrador/spec.md) — produtor único do evento (gravação S3 raw).
 - [004-pipeline-dados](../004-pipeline-dados/spec.md) — consumidor ETL do evento.

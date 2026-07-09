@@ -17,7 +17,7 @@ estoque), com um segundo ERP (Linx) e um painel de monitoramento completo previs
 
 ## Objetivos
 
-- Implantar a solução captadora (Captador + Integrador + Pipeline de Dados) em 1.000 lojas do ERP Alpha7.
+- Implantar a solução captadora (Captador + Orquestrador + Pipeline de Dados) em 1.000 lojas do ERP Alpha7.
 - Capturar dados de finanças, pricing e estoque de forma própria, autônoma e auditável.
 - Disponibilizar os dados financeiros no Radar Finanças; dados de pricing/estoque para produtos
   dependentes (ex.: Radar E-commerce).
@@ -65,7 +65,7 @@ são critério de aceite do Q3.)*
 | Componente | Spec |
 |---|---|
 | Captador (agente na loja) | [specs/001-captador](../specs/001-captador/spec.md) |
-| Integrador (orquestração em nuvem) | [specs/002-integrador](../specs/002-integrador/spec.md) |
+| Orquestrador (cérebro do projeto, autonomia sobre o Captador) | [specs/002-orquestrador](../specs/002-orquestrador/spec.md) |
 | Arquitetura de ingestão (S3 → EventBridge → SQS → ETL) | [specs/003-arquitetura-ingestao-event-driven](../specs/003-arquitetura-ingestao-event-driven/spec.md) |
 | Pipeline de dados (DBT, Radar Finanças) | [specs/004-pipeline-dados](../specs/004-pipeline-dados/spec.md) |
 | Rollout e implantação (1.000 lojas) | [specs/005-rollout-1000-lojas](../specs/005-rollout-1000-lojas/spec.md) |
