@@ -45,6 +45,8 @@ executa apenas o que o Orquestrador decide; toda a inteligência de coordenaçã
 - Armazenamento de credenciais de acesso ao ERP nas lojas.
 - Processamento, transformação pesada ou modelagem de dados (responsabilidade do
   [pipeline de dados](../004-pipeline-dados/spec.md)).
+- Interface de monitoramento e comando — coberta pelo
+  [006-painel-de-controle](../006-painel-de-controle/spec.md), entrega de Q4.
 
 ## Requisitos funcionais (tarefas dos épicos Orquestrador / Elven)
 

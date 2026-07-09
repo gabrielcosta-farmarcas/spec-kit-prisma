@@ -69,6 +69,7 @@ são critério de aceite do Q3.)*
 | Arquitetura de ingestão (S3 → EventBridge → SQS → ETL) | [specs/003-arquitetura-ingestao-event-driven](../specs/003-arquitetura-ingestao-event-driven/spec.md) |
 | Pipeline de dados (DBT, Radar Finanças) | [specs/004-pipeline-dados](../specs/004-pipeline-dados/spec.md) |
 | Rollout e implantação (1.000 lojas) | [specs/005-rollout-1000-lojas](../specs/005-rollout-1000-lojas/spec.md) |
+| Painel de controle (monitoramento e comando) | [specs/006-painel-de-controle](../specs/006-painel-de-controle/spec.md) |
 
 ## Fora do escopo
 

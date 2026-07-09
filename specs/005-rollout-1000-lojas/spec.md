@@ -38,7 +38,8 @@ domínios de dados.
 - Substituição integral do uso da PlugPharma/Business Connect para a base completa de associados fora
   do recorte Alpha7.
 - **Linx** — desenvolvimento, instalação e treinamento previstos para o **Q4**, não para o Q3.
-- Painel de monitoramento completo — entregue no **Q4** (Q3 entrega o motor e o captador; correções via
+- Painel de monitoramento completo (ver [006-painel-de-controle](../006-painel-de-controle/spec.md)) —
+  entregue no **Q4** (Q3 entrega o motor e o captador; correções via
   banco de dados seguem no Q4).
 - Hackathon — remanejado para o Q4.
 

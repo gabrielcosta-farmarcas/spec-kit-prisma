@@ -38,7 +38,8 @@ segura e resiliente, entregando os resultados ao Orquestrador para processamento
 - Transformações de dados, cálculos pesados ou armazenamento de credenciais no servidor da loja.
 - Processamento ou monitoramento em tempo real.
 - Captura em ERPs além do Alpha7 nesta fase (**Linx** é ERP adicional previsto para o Q4).
-- Painel de monitoramento completo (Q4 — Q3 entrega apenas motor e Captador).
+- Painel de monitoramento completo (Q4 — Q3 entrega apenas motor e Captador; ver
+  [006-painel-de-controle](../006-painel-de-controle/spec.md)).
 - Interface visual local para o associado.
 
 ## Requisitos funcionais (tarefas do épico Captador)

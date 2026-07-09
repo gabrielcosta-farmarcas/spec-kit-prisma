@@ -42,6 +42,7 @@ cronograma) que orienta o desenvolvimento do Captador, do Orquestrador e do pipe
 | [003-arquitetura-ingestao-event-driven](specs/003-arquitetura-ingestao-event-driven/spec.md) | Pipeline S3 → EventBridge → SQS → ETL |
 | [004-pipeline-dados](specs/004-pipeline-dados/spec.md) | Modelagem DBT e integração com Radar Finanças, pricing e estoque |
 | [005-rollout-1000-lojas](specs/005-rollout-1000-lojas/spec.md) | Rollout em 1.000 lojas Alpha7, homologação |
+| [006-painel-de-controle](specs/006-painel-de-controle/spec.md) | Painel de monitoramento e comando do Orquestrador |
 
 ## Fontes de dados de origem
 

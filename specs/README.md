@@ -1,4 +1,4 @@
-# Specs — Projeto Captador | Prisma
+# Specs — Projeto Prisma
 
 Índice das especificações do projeto, derivadas do TAP (Termo de Abertura), da matriz de riscos, do
 detalhamento de tarefas, do documento de arquitetura de referência da Ingestão Event-Driven e do acordo
@@ -15,6 +15,7 @@ de escopo/orçamento do Q3.
 | [003-arquitetura-ingestao-event-driven](003-arquitetura-ingestao-event-driven/spec.md) | Pipeline S3 → EventBridge → SQS → ETL | Orquestrador, Dados (PRDs A16/A17/A18) |
 | [004-pipeline-dados](004-pipeline-dados/spec.md) | Modelagem DBT e integração com Radar Finanças, pricing e estoque | Dados, Projeto |
 | [005-rollout-1000-lojas](005-rollout-1000-lojas/spec.md) | Rollout em 1.000 lojas Alpha7, homologação | Anjos, Jurídico e Anjos, Projeto |
+| [006-painel-de-controle](006-painel-de-controle/spec.md) | Painel de monitoramento e comando do Orquestrador | Orquestrador |
 
 ## Dados de origem
 
@@ -26,6 +27,8 @@ de escopo/orçamento do Q3.
 - **Arquitetura:** Arquitetura de Ingestão Event-Driven \| Farmarcas (referência técnica, jul/2026).
 - **Acordo Q3:** Acordos e Riscos Q3 · Projeto Prisma (06/07/2026) — atualiza escopo (1.000
   lojas, domínios de finanças/pricing/estoque), prazo (11/09) e investimento (R$164 mil/2026).
+- **Painel de controle:** protótipo local "PRISMA CaptaFarma" (vídeo de demonstração, 07/07/2026) —
+  base do [006-painel-de-controle](006-painel-de-controle/spec.md).
 
 ## Fora do escopo destes specs
 

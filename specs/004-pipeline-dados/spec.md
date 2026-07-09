@@ -43,7 +43,8 @@ produtos dependentes, com validações de negócio e monitoramento contínuo.
 - Tela de acompanhamento no Grafana (painel completo previsto para o Q4).
 - Documentação no Confluence.
 - Ajuste do Radar Finanças para consumir a nova base.
-- Homologação da solução completa (Q3: motor e Captador; Q4: painel de monitoramento completo).
+- Homologação da solução completa (Q3: motor e Captador; Q4: painel de monitoramento completo — ver
+  [006-painel-de-controle](../006-painel-de-controle/spec.md)).
 
 ### Fora do escopo
 
