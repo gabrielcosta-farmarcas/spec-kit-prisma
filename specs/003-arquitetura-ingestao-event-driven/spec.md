@@ -3,6 +3,14 @@
 **Status:** Arquitetura de referência (jul/2026) | **PRDs:** A16 · A17 · A18 | **Fonte:** Plataforma de
 Dados Farmarcas · Captador \| Prisma · Ingestão · Orquestrador → Eng. Dados
 
+> **Atualização Elven (14/07/2026):** decisão de arquitetura tomada na reunião Farmarcas/Elven — o
+> **produtor do evento S3 deixa de ser o Orquestrador e passa a ser o Captador**, que grava o objeto raw
+> diretamente no bucket via **URL pré-assinada** (emitida e rotacionada pelo Orquestrador: renovação a
+> cada 1h, expiração em 3h). Isso **contradiz** a descrição original abaixo ("Produtor · S3 — Orquestrador
+> grava o objeto raw") — mantida no texto por rastreabilidade, mas superada pela decisão desta seção. Ver
+> tabela de deltas e decisões abertas em [§10 — Atualização Elven](#atualização-elven-14072026) e a
+> [ata completa](../../assets/atas/2026-07-14-farmarcas-elven.md).
+
 ## Resumo
 
 Ingestão event-driven serverless: o `PUT` no S3 é o gatilho. Topologia **S3 Event → EventBridge → SQS →
@@ -29,7 +37,9 @@ Engenharia de Dados.
 
 ### Componentes e responsabilidades
 
-- **Produtor · S3** — Orquestrador grava o objeto raw (Hive-partitioned).
+- **Produtor · S3** — ~~Orquestrador grava o objeto raw~~ **Captador grava o objeto raw diretamente**
+  (Hive-partitioned), via URL pré-assinada emitida pelo Orquestrador *(Atualização Elven 14/07/2026 — ver
+  nota no topo do documento)*.
 - **Gatilho · S3 Event** — emite evento no `ObjectCreated`.
 - **Roteador · EventBridge** — filtra e distribui (fan-out). Substitui os *topics* do Kafka.
 - **Buffer · SQS + DLQ** — fila durável por consumidor, com retry. DLQ = A16.
@@ -54,15 +64,23 @@ retenção legal (ex.: 5 anos), consistência (fonte única da verdade).
 
 ## 2. Fluxo end-to-end
 
-`Orquestrador --PUT--> S3 raw --ObjectCreated--> EventBridge --rule→target--> SQS --poll--> Consumidor (ETL)`
+`Captador --PUT (URL pré-assinada)--> S3 raw --ObjectCreated--> EventBridge --rule→target--> SQS --poll--> Consumidor (ETL)`
+
+> *(Atualização Elven 14/07/2026: o diagrama original tinha o Orquestrador como produtor do PUT. O
+> Orquestrador segue no fluxo, mas fora do caminho de escrita — emite/rotaciona a URL pré-assinada pelo
+> WebSocket e recebe de volta apenas a confirmação/metadados do upload, não o dado.)*
 
 - DLQ (A16) em falha ≥ N.
 - Consumidor faz `GetObject` no S3 raw · replay a partir do S3.
 
 ### Sequência
 
-1. Orquestrador remonta/valida a resposta e grava o objeto raw
-   `raw/[contexto]=.../[instruction_id].json` (idempotente — A17).
+1. **Captador** grava o objeto raw `raw/[contexto]=.../[instruction_id].json` diretamente no S3, via URL
+   pré-assinada emitida pelo Orquestrador — dado já convertido para **Parquet** e com **checksum** nos
+   metadados do objeto (idempotente — A17). *(Atualização Elven 14/07/2026 — antes o Orquestrador
+   remontava/validava a resposta e gravava; ver nota no topo do documento.)*
+1a. Captador confirma ao Orquestrador, via WebSocket, o sucesso/erro do upload (metadados apenas —
+    `instruction_id`, checksum, status).
 2. O S3 emite `s3:ObjectCreated:*` para o EventBridge.
 3. Uma regra do EventBridge filtra (prefixo `raw/`, sufixo `.json`) e entrega ao(s) target(s).
 4. O evento cai na fila SQS do consumidor. Cada consumidor lógico tem sua própria fila.
@@ -71,7 +89,8 @@ retenção legal (ex.: 5 anos), consistência (fonte única da verdade).
 7. Falha persistente (`> maxReceiveCount`) → **DLQ (A16)** + alarme.
 
 > O produtor não publica mensagem. O `PUT` no S3 é o único ato de escrita; a notificação é automática.
-> Remove do Orquestrador a lógica de publicação, retry de publish e idempotência de envio.
+> Remove do Captador a lógica de publicação, retry de publish e idempotência de envio *(Atualização Elven
+> 14/07/2026 — antes esta frase se referia ao Orquestrador, que era quem fazia o PUT)*.
 
 ## 3. PUT S3 event trigger
 
@@ -79,6 +98,12 @@ Notificação no bucket raw para `s3:ObjectCreated:*`, com destino no EventBridg
 (`PutBucketNotificationConfiguration` → `EventBridgeConfiguration`).
 
 Padrão do evento (filtro): prefixo `raw/`, sufixo `.json`.
+
+> **Pendência (Atualização Elven 14/07/2026):** a ata decide a conversão do dado para **Parquet** no
+> Captador antes do envio, mas não define a extensão/sufixo final do objeto nem o ajuste do filtro
+> EventBridge (hoje `sufixo .json`) e do SerDe da tabela externa (hoje `JsonSerDe`, seção 6). Tratar como
+> **decisão em aberto**, não resolvida por este documento — precisa ser fechada com a Eng. de Dados antes
+> da implementação (ver [Decisões a confirmar](#decisões-a-confirmar)).
 
 ### Por que EventBridge (e não S3→SQS/SNS direto)
 
@@ -148,6 +173,7 @@ Contrato lógico (derivado da `key`):
 | `instruction_id` | nome do arquivo |
 | `coletado_em` | ano/mes/dia/hora |
 | `versao_payload` | metadado (A17) |
+| `checksum` | metadado do objeto S3, gerado pelo Captador no upload *(Atualização Elven 14/07/2026 — garante integridade do arquivo enviado direto ao S3)* |
 
 > **Idempotência:** o consumidor deduplica por `instruction_id` antes de processar (tabela de controle /
 > *conditional write*), tornando reentregas at-least-once seguras.
@@ -319,14 +345,44 @@ alteração/deleção durante a retenção.
 - [ ] IAM: EventBridge→SQS (`SendMessage`); consumidor→S3 (`GetObject`); política cross-account de
       leitura p/ Eng. Dados.
 - [ ] Dashboard CloudWatch + alarmes (lag, DLQ, EventBridge failures).
+- [ ] *(Atualização Elven 14/07/2026)* Geração e rotação de URLs pré-assinadas de upload pelo Orquestrador
+      (renovação a cada 1h, expiração em 3h).
+- [ ] *(Atualização Elven 14/07/2026)* Política IAM restrita para o Captador — permissão de upload apenas
+      ao(s) path(s)/bucket(s) do próprio agente; credenciais embutidas no binário (Go), rotação a cada 90
+      dias via atualização de versão.
+- [ ] *(Atualização Elven 14/07/2026)* Rate limit AWS validado: 3.500 PUTs/s suporta o volume esperado de
+      queries simultâneas (checado em reunião, sem sizing final).
 
 ### Decisões a confirmar
 
 | Tipo | Decisão |
 |---|---|
-| **Bloqueante** | Dado bruto precisa morar na conta AWS da Eng. Dados (→ replicação + S3 Event no destino) ou basta leitura cross-account (→ bucket único)? |
+| **Bloqueante** | Dado bruto precisa morar na conta AWS da Eng. Dados (→ replicação + S3 Event no destino) ou basta leitura cross-account (→ bucket único)? *(Atualização Elven 14/07/2026: a ata confirma **um único bucket S3 para todas as farmácias**, organizado por diretórios/partições — mas **não esclarece** se esse bucket vive na conta da Eng. Dados ou é lido cross-account. Segue bloqueante, não resolvido por esta ata.)* |
 | **Contrato** | Schema do evento e granularidade (um evento por objeto vs. micro-batch) com a Eng. Dados. |
 | **Escala** | Compactação (Glue) — preferido — vs. Firehose, na fase de escala. |
+| **Formato do dado** *(Atualização Elven 14/07/2026)* | Migração de JSON para Parquet decidida na ata, mas sem definição de sufixo/filtro EventBridge, SerDe da tabela externa (seção 6) e granularidade do checksum — em aberto. |
+| **Segurança de credenciais** *(Atualização Elven 14/07/2026)* | Uso de *service account* vs. alternativa para a rotação de credenciais AWS do Captador — avaliação pendente (Janderson Silva, Elven). |
+| **Zero Trust / captura de URL** *(Atualização Elven 14/07/2026)* | Risco levantado (Janderson Silva) de captura da URL pré-assinada em servidor de loja comprometido; mitigação provisória (payload criptografado) discutida, sem decisão final registrada. |
+
+### Atualização Elven (14/07/2026)
+
+> **Atualização Elven:** reunião Farmarcas/Elven redefiniu quem grava o objeto raw no S3. Fonte: ata em
+> [assets/atas/2026-07-14-farmarcas-elven.md](../../assets/atas/2026-07-14-farmarcas-elven.md).
+
+| Item | Antes (arquitetura de referência, jul/2026) | Depois (decisão Elven 14/07/2026) |
+|---|---|---|
+| Produtor do objeto S3 raw | Orquestrador | **Captador**, via URL pré-assinada emitida pelo Orquestrador |
+| Papel do Orquestrador na escrita | Grava o objeto raw | Emite/rotaciona URLs pré-assinadas (renovação 1h, expiração 3h); recebe só metadados de confirmação via WebSocket |
+| Canal WebSocket | Instrução + resultado completo da coleta | Mantido só para controle (status, comandos, metadados) — dado pesado não trafega mais por ele |
+| Formato do dado | JSON | **Parquet** (conversão no Captador antes do envio — sufixo/SerDe da tabela ainda em aberto, ver Decisões a confirmar) |
+| Integridade do upload | Não especificado | **Checksum** do arquivo nos metadados do objeto S3 |
+| Credenciais AWS no Captador | Fora de escopo (Captador não acessava AWS) | Embutidas no binário compilado, permissão restrita a upload; rotação a cada 90 dias via atualização de versão |
+| Bucket S3 | Não detalhado neste nível | Bucket único para todas as farmácias, organizado por diretórios/partições (Captador concatena o path) — **não resolve** a decisão bloqueante de conta AWS (Eng. Dados vs. cross-account) |
+
+Esta mudança **contradiz** a descrição de "Produtor · S3 — Orquestrador" que era a arquitetura de
+referência deste documento — registrada aqui como decisão explícita da reunião de 14/07/2026, não como
+correção silenciosa do texto original. Ver também os ajustes de escopo em
+[001-captador](../001-captador/spec.md) e [002-orquestrador](../002-orquestrador/spec.md).
 
 ## Riscos relevantes
 
@@ -338,5 +394,9 @@ alteração/deleção durante a retenção.
 
 ## Dependências
 
-- [002-orquestrador](../002-orquestrador/spec.md) — produtor único do evento (gravação S3 raw).
+- [001-captador](../001-captador/spec.md) — produtor do evento (grava o objeto raw diretamente via URL
+  pré-assinada) *(Atualização Elven 14/07/2026)*.
+- [002-orquestrador](../002-orquestrador/spec.md) — emite/rotaciona as URLs pré-assinadas de upload e
+  recebe a confirmação/metadados via WebSocket *(Atualização Elven 14/07/2026 — deixou de ser o produtor
+  direto do objeto S3)*.
 - [004-pipeline-dados](../004-pipeline-dados/spec.md) — consumidor ETL do evento.

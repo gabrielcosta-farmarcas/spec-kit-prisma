@@ -14,6 +14,10 @@ cronograma) que orienta o desenvolvimento do Captador, do Orquestrador e do pipe
 > completo ficam para o Q4. Detalhes em
 > [specs/005-rollout-1000-lojas](specs/005-rollout-1000-lojas/spec.md#atualizações-q3).
 
+> **Elven (14/07/2026):** decisão de arquitetura — o Captador passa a gravar o dado diretamente no S3
+> (URL pré-assinada), não mais o Orquestrador. Detalhes em
+> [specs/003-arquitetura-ingestao-event-driven](specs/003-arquitetura-ingestao-event-driven/spec.md#atualização-elven-14072026).
+
 ## Por onde começar
 
 1. [`CLAUDE.md`](CLAUDE.md) — instruções para o Claude Code trabalhar neste repositório.
@@ -52,6 +56,8 @@ cronograma) que orienta o desenvolvimento do Captador, do Orquestrador e do pipe
 - **Arquitetura** — Arquitetura de Ingestão Event-Driven \| Farmarcas (jul/2026).
 - **Acordo Q3** — Acordos e Riscos Q3 · Projeto Prisma (06/07/2026), que atualizou escopo,
   prazo e orçamento em relação ao TAP original.
+- **Ata Elven (14/07/2026)** — Bate-papo Farmarcas e Elven, decisões de arquitetura de ingestão (upload
+  direto ao S3 pelo Captador). Ver [assets/atas/2026-07-14-farmarcas-elven.md](assets/atas/2026-07-14-farmarcas-elven.md).
 
 ## Mantendo os specs atualizados
 
